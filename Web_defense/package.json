@@ -1,0 +1,17 @@
+{
+  "name": "web-defense",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mitigated XSS + safe expression evaluation (no eval on user input)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "expr-eval": "^2.0.2"
+  }
+}

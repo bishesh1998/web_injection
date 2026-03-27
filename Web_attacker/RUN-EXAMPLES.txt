@@ -1,0 +1,152 @@
+================================================================================
+HOW TO RUN THE SAFE AND UNSAFE EXAMPLES (LOCALHOST ONLY)
+================================================================================
+
+Use these steps only on your own computer. Do not point these labs at the
+internet or at websites you do not own.
+
+You have two projects:
+
+  Web_attacker  = intentionally UNSAFE (XSS + eval)
+  Web_defense   = MITIGATED versions of the same pages
+
+Run each project in its own terminal if you compare them. If both need port
+3000, start one first, then start the other with a different port, for example:
+
+  cd Web_defense
+  PORT=3010 npm start
+
+Write down the URL the terminal prints (for example http://localhost:3000 or
+http://localhost:3010).
+
+
+--------------------------------------------------------------------------------
+1) START THE SERVERS
+--------------------------------------------------------------------------------
+
+Terminal A (unsafe lab):
+
+  cd Web_attacker
+  npm install
+  npm start
+
+Terminal B (mitigated lab, optional):
+
+  cd Web_defense
+  npm install
+  npm start
+
+  If port is busy:
+  PORT=3010 npm start
+
+
+--------------------------------------------------------------------------------
+2) PARAMETER "q" — SEARCH PAGE (HOME "/")
+--------------------------------------------------------------------------------
+
+How to run an example:
+
+  - Put the example in the browser address bar after ?q=
+  - Or type it in the search box and click Go
+
+Replace YOURPORT with your real port (3000, 3001, etc.).
+
+Base URL (unsafe):
+  http://localhost:YOURPORT/
+
+Base URL (defense — if you used PORT=3010):
+  http://localhost:3010/
+
+
+UNSAFE (Web_attacker) — "q" is pasted into the page without encoding:
+
+  Plain text (harmless look):
+    http://localhost:YOURPORT/?q=pizza
+
+  HTML / script demos (lab only):
+    http://localhost:YOURPORT/?q=<b>bold</b>
+
+    http://localhost:YOURPORT/?q=<script>alert('test')</script>
+
+  On Web_attacker, HTML may "work" and script may run. That is the bug.
+
+
+SAFE (Web_defense) — same links, safer handling:
+
+  http://localhost:3010/?q=pizza
+
+  http://localhost:3010/?q=<b>bold</b>
+
+  http://localhost:3010/?q=<script>alert('test')</script>
+
+  On Web_defense, you should see the characters as normal text, not live HTML
+  or an alert. Encoding + CSP stop the old trick.
+
+
+--------------------------------------------------------------------------------
+3) PARAMETER "code" — EXPRESSION PAGE "/eval-lab"
+--------------------------------------------------------------------------------
+
+How to run an example:
+
+  - Open /eval-lab in the browser
+  - Add ?code=... to the URL, or paste into the box and click Evaluate
+
+Tip: For special characters in the URL, use the form on the page, or encode
+the URL (space → %20, + stays as + in many cases).
+
+
+UNSAFE (Web_attacker) — server uses eval() on your string:
+
+  Start from:
+    http://localhost:YOURPORT/eval-lab
+
+  Benign math (shows eval runs real JavaScript):
+    code:  2 + 2
+
+    code:  Math.sqrt(16)
+
+    URL example:
+    http://localhost:YOURPORT/eval-lab?code=2%20%2B%202
+
+  "Unsafe power" means: any JavaScript is allowed. Do not paste random code
+  from the internet. In class you might learn why require(...), process.env,
+  or file access are dangerous here. Only try that on this local lab if your
+  teacher says to.
+
+
+SAFE (Web_defense) — math only, no eval():
+
+  Start from:
+    http://localhost:3010/eval-lab  (or your defense port)
+
+  Allowed (math-style):
+    code:  2 + 2
+
+    code:  sqrt(16)
+
+  Not allowed (should show an error, not run as full JS):
+    code:  require('fs')
+
+    code:  alert(1)
+
+
+--------------------------------------------------------------------------------
+4) QUICK CHECKLIST
+--------------------------------------------------------------------------------
+
+  [ ] Web_attacker running — note URL and port
+  [ ] Try /?q=pizza on attacker and on defense — both show text
+  [ ] Try /?q=<b>bold</b> — attacker may show bold; defense shows brackets
+  [ ] Try /eval-lab with 2 + 2 on both — both may show 4
+  [ ] Try /eval-lab with require('fs') on attacker vs defense — defense errors
+
+
+--------------------------------------------------------------------------------
+MORE READING IN THIS REPO
+--------------------------------------------------------------------------------
+
+  Web_attacker/LAB-GUIDE.md
+  Web_defense/MITIGATIONS.md
+
+================================================================================
